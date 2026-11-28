@@ -2816,7 +2816,6 @@
       <button type="button" class="lbl nav-link nav-hide-sm" data-panel="collection" data-i18n="navCollection">المجموعة</button>
       <button type="button" class="lbl nav-link nav-hide-sm" data-panel="features" data-i18n="navFeatures">المميزات</button>
       <button type="button" class="lbl nav-link nav-hide-sm" data-panel="faq" data-i18n="navFaq">الأسئلة الشائعة</button>
-      <button type="button" class="lbl nav-link" data-panel="bag"><span data-i18n="navBag">السلة</span> <span class="bag-count" id="navBagCount">(0)</span></button>
       <div class="lang-switch" id="langSwitch" role="group" aria-label="Language switcher">
         <button type="button" class="lang-btn active" data-lang="ar">عربي</button>
         <button type="button" class="lang-btn" data-lang="fr">FR</button>
@@ -2833,7 +2832,6 @@
     <button type="button" class="lbl" data-panel="collection" data-i18n="navCollection">المجموعة</button>
     <button type="button" class="lbl" data-panel="features" data-i18n="navFeatures">المميزات</button>
     <button type="button" class="lbl" data-panel="faq" data-i18n="navFaq">الأسئلة الشائعة</button>
-    <button type="button" class="lbl" data-panel="bag"><span data-i18n="navBag">السلة</span> <span class="bag-count" id="mobileNavBagCount">(0)</span></button>
   </div>
 
   <!-- ═══ FULL-VIEWPORT 3D HERO STAGE ═══ -->
@@ -4764,7 +4762,7 @@
 
       function updateBagBadge() {
         const count = bag.reduce((acc, item) => acc + item.qty, 0);
-        navBagCount.textContent = `(${count})`;
+        if (navBagCount) navBagCount.textContent = `(${count})`;
         if (mobileNavBagCount) mobileNavBagCount.textContent = `(${count})`;
       }
 
