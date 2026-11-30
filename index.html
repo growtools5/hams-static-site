@@ -1841,6 +1841,11 @@
       line-height: 1.5;
     }
 
+    .bundle-panel-card .bundle-panel-listen {
+      width: 100%;
+      margin-top: 2px;
+    }
+
     .bundle-panel-offer {
       display: flex;
       align-items: center;
@@ -2583,6 +2588,32 @@
       object-fit: cover;
       transform: scale(1);
       transform-origin: center;
+      display: block;
+    }
+
+    .pack-composite-thumb {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+      width: 112px;
+      height: 74px;
+      padding: 5px;
+      overflow: hidden;
+      border: 1px solid rgba(24, 77, 56, .16);
+      border-radius: 12px;
+      background: #f4f1e9;
+      box-shadow: 0 8px 16px -12px rgba(24, 43, 34, .5);
+      flex: 0 0 auto;
+    }
+
+    .pack-composite-thumb img {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      object-fit: cover;
+      border: 1px solid rgba(20, 20, 20, .11);
+      border-radius: 7px;
+      background: #fff;
       display: block;
     }
 
@@ -3920,6 +3951,13 @@
       function mSyn(m) { const lang = displayLang(); return (m.synopses && m.synopses[lang]) || m.synopsis; }
       function rName(r) { const lang = displayLang(); return (r.names && r.names[lang]) || r.name; }
       function trkLabel(trk) { const lang = displayLang(); return (trk.labels && trk.labels[lang]) || trk.label; }
+      function renderPackCompositeThumb(label) {
+        const images = MAGNETS.map((magnet, idx) => {
+          const reciter = magnet.reciters[selectedReciter[idx] || 0];
+          return `<img src="${reciter.img}" alt="${mTitle(magnet)}" loading="lazy" />`;
+        }).join('');
+        return `<div class="pack-composite-thumb" role="img" aria-label="${label}">${images}</div>`;
+      }
 
       MAGNETS.forEach((m) => {
         const img = new Image();
@@ -5248,6 +5286,7 @@
           panelSubLabel.textContent = t('bundlePanelSub');
           const bundleCards = MAGNETS.map((m, idx) => {
             const rec = m.reciters[selectedReciter[idx] || 0];
+            const isPlayingThis = isAudioPlaying && playingMagnetIdx === idx;
             return `
               <article class="bundle-panel-card">
                 <img src="${rec.img}" alt="${mTitle(m)}" loading="lazy" />
@@ -5256,6 +5295,14 @@
                   <h3>${mTitle(m)}</h3>
                   <p>${mCat(m)}</p>
                 </div>
+                <button type="button" class="col-btn-play bundle-panel-listen" data-bundle-play="${idx}">
+                  <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                    ${isPlayingThis
+                      ? '<rect x="2" y="1.5" width="3" height="9" rx=".6"/><rect x="7" y="1.5" width="3" height="9" rx=".6"/>'
+                      : '<polygon points="2.5,1 11,6 2.5,11" />'}
+                  </svg>
+                  <span>${isPlayingThis ? t('pause') : t('colListen')}</span>
+                </button>
               </article>
             `;
           }).join('');
@@ -5295,6 +5342,14 @@
                 showToast(t('openingCheckout'));
                 try { window.top.location.href = targetUrl; } catch (_) { window.location.href = targetUrl; }
               }
+            });
+          });
+          panelBody.querySelectorAll('[data-bundle-play]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const idx = Number(btn.dataset.bundlePlay);
+              playMagnetAudio(idx, selectedReciter[idx], selectedTrack[idx]);
+              renderPanel('bundle');
             });
           });
         } else if (kind === 'features') {
@@ -5580,9 +5635,11 @@
           const p3 = 499;
           const p6 = Math.round(m.price * 6 * 0.50);
 
-          const thumbImg = qty >= 3 ? ASSETS.giftBox : rec.img;
           const itemLabel = qty >= 3 ? t('coOpt3Title') : mTitle(m);
           const itemSub = qty >= 3 ? t('coOpt3Sub') : rName(rec);
+          const itemThumb = qty >= 3
+            ? renderPackCompositeThumb(itemLabel)
+            : `<div class="bag-thumb"><img src="${rec.img}" alt="${itemLabel}" /></div>`;
           const packGallery = qty >= 3 ? `
             <div class="co-pack-gallery" aria-label="${t('coOpt3Title')}">
               <img src="${ASSETS.giftBox}" alt="${t('coOpt3Title')}" loading="lazy" />
@@ -5593,7 +5650,7 @@
 
           orderItemHtml = `
             <div style="display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid rgba(20,20,20,.12)">
-              <div class="bag-thumb"><img src="${thumbImg}" alt="${itemLabel}" /></div>
+              ${itemThumb}
               <div style="min-width:0">
                 <div style="font-weight:700;font-size:16px">${itemLabel}</div>
                 <div class="lbl" style="color:var(--muted);margin-top:4px;white-space:normal">${itemSub}</div>
@@ -5653,7 +5710,7 @@
               ${isCompletePack ? `
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
                   <div style="display:flex;align-items:center;gap:10px;min-width:0">
-                    <div class="bag-thumb"><img src="${ASSETS.giftBox}" alt="${t('coOpt3Title')}" /></div>
+                    ${renderPackCompositeThumb(t('coOpt3Title'))}
                     <div style="min-width:0">
                       <div style="font-weight:700;font-size:14px">${t('coOpt3Title')}</div>
                       <div style="font-size:11.5px;color:var(--muted)">${t('coOpt3Sub')}</div>
