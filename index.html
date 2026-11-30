@@ -32,9 +32,9 @@
         baqarah: '/assets/hams-baqarah.jpg',
         kahf: '/assets/hams-kahf.jpg',
         adhkar: '/assets/hams-adhkar.jpg',
-        giftBox: '/assets/hams-gift-box.jpg',
-        pkgAngle: '/assets/hams-pkg-angle.jpg',
-        pkgLogo: '/assets/hams-pkg-logo.jpg',
+        giftBox: '/assets/hams-pack-open-real.jpg',
+        pkgAngle: '/assets/hams-pack-open-real.jpg',
+        pkgLogo: '/assets/hams-pack-detail-real.jpg',
         trioFlat: '/assets/hams-trio-flat.jpg'
       }
     };
@@ -2276,6 +2276,23 @@
       gap: 20px;
     }
 
+    .co-pack-gallery {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr .75fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .co-pack-gallery img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid rgba(24, 77, 56, .14);
+      background: #DCD6CA;
+    }
+
     .bundle-list {
       display: grid;
       gap: 10px;
@@ -3201,9 +3218,9 @@
         baqarah: '/assets/hams-baqarah.jpg',
         kahf: '/assets/hams-kahf.jpg',
         adhkar: '/assets/hams-adhkar.jpg',
-        giftBox: '/assets/hams-gift-box.jpg',
-        pkgAngle: '/assets/hams-pkg-angle.jpg',
-        pkgLogo: '/assets/hams-pkg-logo.jpg',
+        giftBox: '/assets/hams-pack-open-real.jpg',
+        pkgAngle: '/assets/hams-pack-open-real.jpg',
+        pkgLogo: '/assets/hams-pack-detail-real.jpg',
         trioFlat: '/assets/hams-trio-flat.jpg'
       }, EXTERNAL_CFG.assets || {});
 
@@ -5480,6 +5497,13 @@
           const thumbImg = qty >= 3 ? ASSETS.giftBox : rec.img;
           const itemLabel = qty >= 3 ? t('coOpt3Title') : mTitle(m);
           const itemSub = qty >= 3 ? t('coOpt3Sub') : rName(rec);
+          const packGallery = qty >= 3 ? `
+            <div class="co-pack-gallery" aria-label="${t('coOpt3Title')}">
+              <img src="${ASSETS.giftBox}" alt="${t('coOpt3Title')}" loading="lazy" />
+              <img src="${ASSETS.pkgLogo}" alt="${t('giftS1Title')}" loading="lazy" />
+              <img src="${ASSETS.trioFlat}" alt="${t('giftS3Title')}" loading="lazy" />
+            </div>
+          ` : '';
 
           orderItemHtml = `
             <div style="display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid rgba(20,20,20,.12)">
@@ -5489,6 +5513,7 @@
                 <div class="lbl" style="color:var(--muted);margin-top:4px;white-space:normal">${itemSub}</div>
               </div>
             </div>
+            ${packGallery}
             <div>
               <span class="lbl" style="color:var(--muted);display:block;margin-bottom:10px">${t('coChooseBundle')}</span>
               <div class="bundle-list">
@@ -5529,10 +5554,28 @@
           rate = isCompletePack ? 0.335 : getBundleRate(qty);
           discount = isCompletePack ? subtotal - 499 : Math.round(subtotal * rate);
           total = isCompletePack ? 499 : subtotal - discount;
+          const packGallery = isCompletePack ? `
+            <div class="co-pack-gallery" aria-label="${t('coOpt3Title')}">
+              <img src="${ASSETS.giftBox}" alt="${t('coOpt3Title')}" loading="lazy" />
+              <img src="${ASSETS.pkgLogo}" alt="${t('giftS1Title')}" loading="lazy" />
+              <img src="${ASSETS.trioFlat}" alt="${t('giftS3Title')}" loading="lazy" />
+            </div>
+          ` : '';
 
           orderItemHtml = `
             <div style="display:grid;gap:10px;padding-bottom:14px;border-bottom:1px solid rgba(20,20,20,.12)">
-              ${bag.map((it) => {
+              ${isCompletePack ? `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                    <div class="bag-thumb"><img src="${ASSETS.giftBox}" alt="${t('coOpt3Title')}" /></div>
+                    <div style="min-width:0">
+                      <div style="font-weight:700;font-size:14px">${t('coOpt3Title')}</div>
+                      <div style="font-size:11.5px;color:var(--muted)">${t('coOpt3Sub')}</div>
+                    </div>
+                  </div>
+                  <span style="font-weight:700;font-size:13px;font-variant-numeric:tabular-nums">499 ${curLabel()}</span>
+                </div>
+              ` : bag.map((it) => {
                 const mRef = MAGNETS[it.mIdx];
                 const rRef = mRef && mRef.reciters[it.rIdx];
                 return `
@@ -5549,6 +5592,7 @@
                 `;
               }).join('')}
             </div>
+            ${packGallery}
           `;
         }
 
