@@ -2409,22 +2409,56 @@
     .co-submit {
       width: 100%;
       min-height: 64px;
-      background: var(--accent);
+      background: linear-gradient(135deg, #1f6a4b 0%, #0d3928 100%);
       color: #fff;
+      border: 1px solid rgba(196, 157, 71, .62);
       font-weight: 700;
       font-size: 17px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      border-radius: 4px;
+      letter-spacing: .035em;
+      text-transform: none;
+      border-radius: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      transition: background-color .25s var(--ease);
+      box-shadow: 0 16px 28px -18px rgba(11, 50, 34, .78), inset 0 1px rgba(255, 255, 255, .15);
+      transition: background .25s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease);
     }
 
     .co-submit:hover {
-      background: var(--accent-dark);
+      background: linear-gradient(135deg, #287d59 0%, #124936 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 20px 32px -18px rgba(11, 50, 34, .88), inset 0 1px rgba(255, 255, 255, .18);
+    }
+
+    .bundle-panel-cta-row {
+      display: flex;
+      justify-content: flex-start;
+      margin: 0 0 20px;
+    }
+
+    .bundle-panel-cta {
+      min-height: 52px;
+      padding: 0 24px;
+      border: 1px solid rgba(133, 94, 26, .44);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e4bd67 0%, #b98a35 100%);
+      color: #153b2a;
+      box-shadow: 0 15px 25px -16px rgba(103, 69, 15, .78), inset 0 1px rgba(255, 255, 255, .4);
+      font-size: 14px;
+      letter-spacing: .015em;
+      transition: background .25s var(--ease), color .25s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease);
+    }
+
+    .bundle-panel-cta:hover {
+      background: linear-gradient(135deg, #f0cf82 0%, #c39a47 100%);
+      color: #102f22;
+      transform: translateY(-2px);
+      box-shadow: 0 20px 30px -17px rgba(103, 69, 15, .9), inset 0 1px rgba(255, 255, 255, .5);
+    }
+
+    .bundle-panel-offer .bundle-panel-cta {
+      min-width: 220px;
     }
 
     .co-confirm {
@@ -2771,6 +2805,16 @@
 
       .collection-pack-title { font-size: 18px; }
       .collection-pack-cta { width: 100%; }
+
+      .bundle-panel-cta-row {
+        justify-content: stretch;
+      }
+
+      .bundle-panel-cta-row .bundle-panel-cta,
+      .bundle-panel-offer .bundle-panel-cta {
+        width: 100%;
+        min-width: 0;
+      }
 
       .bundle-panel-hero {
         grid-template-columns: 1fr 1fr;
@@ -5220,6 +5264,11 @@
             <span class="lbl" style="color:var(--gold);display:block;margin-bottom:10px">${t('bundlePanelKicker')}</span>
             <h2 class="panel-h1" id="panelHeading">${t('bundlePanelHeading')}</h2>
             <p class="bundle-panel-lead">${t('bundlePanelLead')}</p>
+            <div class="bundle-panel-cta-row">
+              <button type="button" class="gift-cta-primary bundle-panel-cta" id="bundlePanelBuyTop">
+                <span>${t('bundlePanelCta')}</span><span aria-hidden="true">↗</span>
+              </button>
+            </div>
             <div class="bundle-panel-hero" aria-label="${t('bundlePanelHeading')}">
               <img src="${ASSETS.giftBox}" alt="${t('bundlePanelHeading')}" loading="lazy" />
               <img src="${ASSETS.pkgLogo}" alt="${t('giftS1Title')}" loading="lazy" />
@@ -5231,12 +5280,13 @@
                 <strong>${t('bundlePanelOffer')}</strong>
                 <span>${t('bundlePanelOfferDesc')}</span>
               </div>
-              <button type="button" class="gift-cta-primary" id="bundlePanelBuy">${t('bundlePanelCta')}</button>
+              <button type="button" class="gift-cta-primary bundle-panel-cta" id="bundlePanelBuy">
+                <span>${t('bundlePanelCta')}</span><span aria-hidden="true">↗</span>
+              </button>
             </div>
           `;
 
-          const bundlePanelBuy = document.getElementById('bundlePanelBuy');
-          if (bundlePanelBuy) {
+          panelBody.querySelectorAll('#bundlePanelBuyTop, #bundlePanelBuy').forEach((bundlePanelBuy) => {
             bundlePanelBuy.addEventListener('click', () => {
               const lfCfg = window.HAMS_LIGHTFUNNELS_CONFIG || EXTERNAL_CFG;
               const lfUrl = lfCfg.defaultCheckoutUrl || lfCfg.lightfunnelsCheckoutUrl;
@@ -5246,7 +5296,7 @@
                 try { window.top.location.href = targetUrl; } catch (_) { window.location.href = targetUrl; }
               }
             });
-          }
+          });
         } else if (kind === 'features') {
           panelSubLabel.textContent = t('featSubLabel');
           featuresOpenCount += 1;
